@@ -4,6 +4,6 @@ import { UsersController } from "@/controllers/users-controller";
 const usersRoute = Router();
 const usersController = new UsersController();
 
-usersRoute.get("/", usersController.create);
+usersRoute.post("/", usersController.create);
 
 export { usersRoute };
