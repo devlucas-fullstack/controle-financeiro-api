@@ -1,0 +1,9 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "Aplicação Web para controle financeiro!",
+  "main": "src/server.ts",
+  "scripts": {},
+  "author": "Lucas Vinícius",
+  "license": "ISC"
+}
