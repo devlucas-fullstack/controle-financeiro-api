@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Aplicação Web para controle financeiro!",
   "main": "src/server.ts",
-  "scripts": {},
+  "scripts": {
+    "start": "tsx --watch src/server.ts"
+  },
   "author": "Lucas Vinícius",
   "license": "ISC",
   "devDependencies": {
