@@ -6,3 +6,52 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Role {
+  admin
+  user
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum TransactionCategories {
+  food
+  transport
+  others
+  accommodation
+  health
+  education
+  leisure
+  shopping
+  accounts
+}
+
+model Users {
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String
+  role Role @default(user)
+
+  transactions Transactions[] @relation("UserTransaction")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("users")
+}
+
+model Transactions {
+  id String @id @default(uuid())
+  userId String @map("user_id")
+  description String
+  amount String
+  type TransactionType
+  category TransactionCategories
+  date DateTime
+
+  user Users @relation("UserTransaction", fields: [userId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+}
