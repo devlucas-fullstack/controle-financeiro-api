@@ -1,8 +1,50 @@
 import { Request, Response } from "express";
+import { z } from "zod";
+import { AppError } from "@/utils/AppError";
+import { prisma } from "@/database/prisma";
 
 class TransactionsController {
   async create(req: Request, res: Response) {
-    res.json("Teste");
+    const bodySchema = z.object({
+      type: z.enum(["income", "expense"]),
+      description: z.string().min(3, {
+        message: "Informe uma descrição com no mínimo 3 caractéres!",
+      }),
+      amount: z.number().positive(),
+      category: z.enum([
+        "food",
+        "transport",
+        "others",
+        "accommodation",
+        "health",
+        "education",
+        "leisure",
+        "shopping",
+        "accounts",
+      ]),
+      date: z.string().min(1, { message: "Informe uma data!" }),
+    });
+
+    const { type, description, amount, category, date } = bodySchema.parse(
+      req.body,
+    );
+
+    if (!req.user.id) {
+      throw new AppError("Não autorizado!", 401);
+    }
+
+    await prisma.transactions.create({
+      data: {
+        type,
+        description,
+        amount,
+        category,
+        date: new Date(date),
+        userId: req.user.id,
+      },
+    });
+
+    return res.status(201).json();
   }
 }
 
