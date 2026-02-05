@@ -46,7 +46,7 @@ model Transactions {
   id String @id @default(uuid())
   userId String @map("user_id")
   description String
-  amount String
+  amount Float
   type TransactionType
   category TransactionCategories
   date DateTime
