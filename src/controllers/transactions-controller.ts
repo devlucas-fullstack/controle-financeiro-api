@@ -21,6 +21,10 @@ class TransactionsController {
         "leisure",
         "shopping",
         "accounts",
+        "bonus",
+        "salary",
+        "investments",
+        "freelance",
       ]),
       date: z.string().min(1, { message: "Informe uma data!" }),
     });
