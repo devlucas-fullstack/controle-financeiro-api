@@ -50,6 +50,34 @@ class TransactionsController {
 
     return res.status(201).json();
   }
+
+  async index(req: Request, res: Response) {
+    if (!req.user.id) {
+      throw new AppError("Não autorizado!", 401);
+    }
+
+    const { role, id: userId } = req.user;
+    const where: any = {};
+
+    if (role === "user") {
+      where.userId = userId;
+    }
+
+    const transactions = await prisma.transactions.findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    return res.json(transactions);
+  }
 }
 
 export { TransactionsController };
