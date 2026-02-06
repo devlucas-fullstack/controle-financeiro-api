@@ -78,6 +78,20 @@ class TransactionsController {
 
     return res.json(transactions);
   }
+
+  async remove(req: Request, res: Response) {
+    const paramsSchema = z.object({
+      id: z.string().uuid(),
+    });
+
+    const { id } = paramsSchema.parse(req.params);
+
+    await prisma.transactions.delete({
+      where: { id },
+    });
+
+    return res.json();
+  }
 }
 
 export { TransactionsController };

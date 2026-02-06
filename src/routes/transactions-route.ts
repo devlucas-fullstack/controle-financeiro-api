@@ -6,6 +6,15 @@ const transactionsRoute = Router();
 const transactionsController = new TransactionsController();
 
 transactionsRoute.post("/", allowRoles("user"), transactionsController.create);
-transactionsRoute.get("/", transactionsController.index);
+transactionsRoute.get(
+  "/",
+  allowRoles("user", "admin"),
+  transactionsController.index,
+);
+transactionsRoute.delete(
+  "/:id",
+  allowRoles("user"),
+  transactionsController.remove,
+);
 
 export { transactionsRoute };
