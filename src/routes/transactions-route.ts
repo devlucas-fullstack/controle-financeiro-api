@@ -16,5 +16,10 @@ transactionsRoute.delete(
   allowRoles("user"),
   transactionsController.remove,
 );
+transactionsRoute.get(
+  "/dashboard",
+  allowRoles("user", "admin"),
+  transactionsController.dashboard,
+);
 
 export { transactionsRoute };
