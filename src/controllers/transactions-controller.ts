@@ -130,6 +130,36 @@ class TransactionsController {
       totalUsers,
     });
   }
+
+  async dashboardAdmin(req: Request, res: Response) {
+    const income = await prisma.transactions.aggregate({
+      where: { type: "income" },
+      _sum: {
+        amount: true,
+      },
+    });
+
+    const expense = await prisma.transactions.aggregate({
+      where: { type: "expense" },
+      _sum: {
+        amount: true,
+      },
+    });
+
+    const totalUsers = await Promise.all([
+      prisma.users.count({ where: { role: "user" } }),
+    ]);
+
+    const incomeValue = income._sum.amount ?? 0;
+    const expenseValue = expense._sum.amount ?? 0;
+
+    return res.json({
+      income: incomeValue,
+      expense: expenseValue,
+      balance: incomeValue - expenseValue,
+      totalUsers,
+    });
+  }
 }
 
 export { TransactionsController };

@@ -21,5 +21,10 @@ transactionsRoute.get(
   allowRoles("user", "admin"),
   transactionsController.dashboard,
 );
+transactionsRoute.get(
+  "/dashboard/admin",
+  allowRoles("admin"),
+  transactionsController.dashboardAdmin,
+);
 
 export { transactionsRoute };
