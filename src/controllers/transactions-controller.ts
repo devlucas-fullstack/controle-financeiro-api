@@ -160,6 +160,33 @@ class TransactionsController {
       totalUsers,
     });
   }
+
+  async expensesChart(req: Request, res: Response) {
+    const userId = req.user.id;
+
+    const expenses = await prisma.transactions.groupBy({
+      by: ["category"],
+      where: {
+        userId,
+        type: "expense",
+      },
+      _sum: {
+        amount: true,
+      },
+      orderBy: {
+        _sum: {
+          amount: "desc",
+        },
+      },
+    });
+
+    const formatted = expenses.map((item) => ({
+      name: item.category,
+      value: Number(item._sum.amount),
+    }));
+
+    return res.json(formatted);
+  }
 }
 
 export { TransactionsController };

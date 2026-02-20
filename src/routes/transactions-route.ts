@@ -26,5 +26,10 @@ transactionsRoute.get(
   allowRoles("admin"),
   transactionsController.dashboardAdmin,
 );
+transactionsRoute.get(
+  "/expense-chart",
+  allowRoles("user"),
+  transactionsController.expensesChart,
+);
 
 export { transactionsRoute };
