@@ -230,6 +230,55 @@ class TransactionsController {
 
     return res.json(Object.values(grouped));
   }
+
+  async usersTransactions(req: Request, res: Response) {
+    const users = await prisma.users.findMany({
+      select: {
+        id: true,
+        name: true,
+        role: true,
+      },
+    });
+
+    const transactions = await prisma.transactions.groupBy({
+      by: ["userId", "type"],
+      _sum: {
+        amount: true,
+      },
+    });
+
+    const financialMap: Record<string, { income: number; expense: number }> =
+      {};
+
+    transactions.forEach((t) => {
+      if (!financialMap[t.userId]) {
+        financialMap[t.userId] = { income: 0, expense: 0 };
+      }
+
+      if (t.type === "income") {
+        financialMap[t.userId].income = Number(t._sum.amount ?? 0);
+      }
+
+      if (t.type === "expense") {
+        financialMap[t.userId].expense = Number(t._sum.amount ?? 0);
+      }
+    });
+
+    const result = users.map((user) => {
+      const income = financialMap[user.id]?.income ?? 0;
+      const expense = financialMap[user.id]?.expense ?? 0;
+
+      return {
+        user: user.name,
+        role: user.role,
+        income,
+        expense,
+        balance: income - expense,
+      };
+    });
+
+    return res.json(result);
+  }
 }
 
 export { TransactionsController };

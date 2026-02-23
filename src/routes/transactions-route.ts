@@ -36,5 +36,10 @@ transactionsRoute.get(
   allowRoles("user"),
   transactionsController.monthlyChart,
 );
+transactionsRoute.get(
+  "/users-transaction",
+  allowRoles("admin"),
+  transactionsController.usersTransactions,
+);
 
 export { transactionsRoute };
