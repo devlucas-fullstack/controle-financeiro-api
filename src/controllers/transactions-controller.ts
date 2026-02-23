@@ -187,6 +187,49 @@ class TransactionsController {
 
     return res.json(formatted);
   }
+
+  async monthlyChart(req: Request, res: Response) {
+    if (!req.user.id) {
+      throw new AppError("Não autorizado!", 401);
+    }
+
+    const userId = req.user.id;
+
+    const transactions = await prisma.transactions.findMany({
+      where: {
+        userId,
+      },
+      select: {
+        amount: true,
+        type: true,
+        date: true,
+      },
+    });
+
+    const grouped: Record<string, any> = {};
+
+    transactions.forEach((item) => {
+      const month = new Date(item.date).toLocaleString("pt-BR", {
+        month: "short",
+      });
+
+      if (!grouped[month]) {
+        grouped[month] = {
+          month,
+          receitas: 0,
+          despesas: 0,
+        };
+      }
+
+      if (item.type === "income") {
+        grouped[month].receitas += item.amount;
+      } else {
+        grouped[month].despesas += item.amount;
+      }
+    });
+
+    return res.json(Object.values(grouped));
+  }
 }
 
 export { TransactionsController };

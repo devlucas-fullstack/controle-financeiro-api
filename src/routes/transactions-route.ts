@@ -31,5 +31,10 @@ transactionsRoute.get(
   allowRoles("user"),
   transactionsController.expensesChart,
 );
+transactionsRoute.get(
+  "/monthly-chart",
+  allowRoles("user"),
+  transactionsController.monthlyChart,
+);
 
 export { transactionsRoute };
