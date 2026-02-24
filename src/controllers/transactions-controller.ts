@@ -236,6 +236,7 @@ class TransactionsController {
       select: {
         id: true,
         name: true,
+        email: true,
         role: true,
       },
     });
@@ -245,14 +246,19 @@ class TransactionsController {
       _sum: {
         amount: true,
       },
+      _count: {
+        _all: true,
+      },
     });
 
-    const financialMap: Record<string, { income: number; expense: number }> =
-      {};
+    const financialMap: Record<
+      string,
+      { income: number; expense: number; count: number }
+    > = {};
 
     transactions.forEach((t) => {
       if (!financialMap[t.userId]) {
-        financialMap[t.userId] = { income: 0, expense: 0 };
+        financialMap[t.userId] = { income: 0, expense: 0, count: 0 };
       }
 
       if (t.type === "income") {
@@ -262,15 +268,20 @@ class TransactionsController {
       if (t.type === "expense") {
         financialMap[t.userId].expense = Number(t._sum.amount ?? 0);
       }
+
+      financialMap[t.userId].count += t._count._all;
     });
 
     const result = users.map((user) => {
       const income = financialMap[user.id]?.income ?? 0;
       const expense = financialMap[user.id]?.expense ?? 0;
+      const transactionsCount = financialMap[user.id]?.count ?? 0;
 
       return {
         user: user.name,
         role: user.role,
+        email: user.email,
+        transactionsCount,
         income,
         expense,
         balance: income - expense,
