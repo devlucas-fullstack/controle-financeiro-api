@@ -189,46 +189,58 @@ class TransactionsController {
   }
 
   async monthlyChart(req: Request, res: Response) {
-    if (!req.user.id) {
-      throw new AppError("Não autorizado!", 401);
-    }
-
     const userId = req.user.id;
 
     const transactions = await prisma.transactions.findMany({
-      where: {
-        userId,
-      },
+      where: { userId },
       select: {
         amount: true,
         type: true,
-        date: true,
+        createdAt: true,
       },
     });
 
-    const grouped: Record<string, any> = {};
+    const months = [
+      "Jan",
+      "Fev",
+      "Mar",
+      "Abr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Ago",
+      "Set",
+      "Out",
+      "Nov",
+      "Dez",
+    ];
 
-    transactions.forEach((item) => {
-      const month = new Date(item.date).toLocaleString("pt-BR", {
-        month: "short",
-      });
+    const chartData: Record<number, { receitas: number; despesas: number }> =
+      {};
 
-      if (!grouped[month]) {
-        grouped[month] = {
-          month,
-          receitas: 0,
-          despesas: 0,
-        };
+    transactions.forEach((t) => {
+      const month = new Date(t.createdAt).getMonth();
+
+      if (!chartData[month]) {
+        chartData[month] = { receitas: 0, despesas: 0 };
       }
 
-      if (item.type === "income") {
-        grouped[month].receitas += item.amount;
-      } else {
-        grouped[month].despesas += item.amount;
+      if (t.type === "income") {
+        chartData[month].receitas += Number(t.amount);
+      }
+
+      if (t.type === "expense") {
+        chartData[month].despesas += Number(t.amount);
       }
     });
 
-    return res.json(Object.values(grouped));
+    const result = Object.keys(chartData).map((monthIndex) => ({
+      month: months[Number(monthIndex)],
+      receitas: chartData[Number(monthIndex)].receitas,
+      despesas: chartData[Number(monthIndex)].despesas,
+    }));
+
+    return res.json(result);
   }
 
   async usersTransactions(req: Request, res: Response) {
