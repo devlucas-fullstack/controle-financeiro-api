@@ -96,10 +96,30 @@ class TransactionsController {
   async dashboard(req: Request, res: Response) {
     const userId = req.user.id;
 
+    const year = req.query.year
+      ? Number(req.query.year)
+      : new Date().getFullYear();
+    const month = req.query.month ? Number(req.query.month) : undefined;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    if (month) {
+      startDate = new Date(year, month - 1, 1);
+      endDate = new Date(year, month, 1);
+    } else {
+      startDate = new Date(year, 0, 1);
+      endDate = new Date(year + 1, 0, 1);
+    }
+
     const income = await prisma.transactions.aggregate({
       where: {
         userId,
         type: "income",
+        date: {
+          gte: startDate,
+          lt: endDate,
+        },
       },
       _sum: {
         amount: true,
@@ -110,6 +130,10 @@ class TransactionsController {
       where: {
         userId,
         type: "expense",
+        date: {
+          gte: startDate,
+          lt: endDate,
+        },
       },
       _sum: {
         amount: true,
@@ -164,11 +188,31 @@ class TransactionsController {
   async expensesChart(req: Request, res: Response) {
     const userId = req.user.id;
 
+    const year = req.query.year
+      ? Number(req.query.year)
+      : new Date().getFullYear();
+    const month = req.query.month ? Number(req.query.month) : undefined;
+
+    let startDate: Date;
+    let endDate: Date;
+
+    if (month) {
+      startDate = new Date(year, month - 1, 1);
+      endDate = new Date(year, month, 1);
+    } else {
+      startDate = new Date(year, 0, 1);
+      endDate = new Date(year + 1, 0, 1);
+    }
+
     const expenses = await prisma.transactions.groupBy({
       by: ["category"],
       where: {
         userId,
         type: "expense",
+        date: {
+          gte: startDate,
+          lt: endDate,
+        },
       },
       _sum: {
         amount: true,
